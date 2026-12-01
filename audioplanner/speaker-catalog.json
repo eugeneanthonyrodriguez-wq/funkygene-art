@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "model": "EV ELX200-12P",
+      "spl": 130,
+      "horizontal": 90,
+      "vertical": 60,
+      "source": "https://www.electrovoice.com/product/elx200-12p-white",
+      "aliases": [
+        "ELX200-12P",
+        "Electro-Voice ELX200-12P"
+      ],
+      "note": "Powered; manufacturer maximum SPL."
+    },
+    {
+      "model": "JBL SRX725",
+      "spl": 136,
+      "horizontal": 75,
+      "vertical": 50,
+      "source": "https://jblpro.com/en-US/site_elements/srx725-spec-sheet",
+      "aliases": [
+        "SRX725"
+      ],
+      "note": "Passive dual 15-inch; calculated peak SPL at 1 m from rated power and sensitivity. Actual amplifier and processing limit output."
+    }
+  ]
+}
