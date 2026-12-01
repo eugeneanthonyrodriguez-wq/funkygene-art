@@ -23,6 +23,20 @@
         "SRX725"
       ],
       "note": "Passive dual 15-inch; calculated peak SPL at 1 m from rated power and sensitivity. Actual amplifier and processing limit output."
+    },
+    {
+      "model": "Bose L1 Pro8",
+      "spl": 118,
+      "continuous": 112,
+      "horizontal": 180,
+      "vertical": 40,
+      "source": "https://assets.boseprofessional.com/m/26b49b4072369619/original/tds_L1Pro8.pdf",
+      "aliases": [
+        "L1 Pro8",
+        "L1 Pro 8",
+        "Bose L1 Pro 8"
+      ],
+      "note": "Powered C-shaped column array; calculated peak 118 dB and continuous 112 dB at 1 m, excluding power compression. 45 Hz–16 kHz (-3 dB), 240 W LF + 60 W MF/HF. Point-source throw is approximate for this array."
     }
   ]
 }
