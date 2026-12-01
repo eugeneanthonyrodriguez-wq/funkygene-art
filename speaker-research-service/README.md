@@ -1,0 +1,9 @@
+# Free speaker web research
+Keep Cloudflare Workers on Free and Tavily on its free plan, with no pay-as-you-go. No DNS changes or website migration are required.
+1. In https://app.tavily.com/ obtain a free search key.
+2. In https://dash.cloudflare.com/ open Workers & Pages, create a Worker by importing the existing GitHub repository funkygene-art. Choose production branch master, root directory speaker-research-service, Worker name funkygene-speaker-research, empty build command, deploy command npx wrangler deploy. The wrangler.jsonc binds Workers AI as AI.
+3. In the deployed Worker Settings > Variables and Secrets add two runtime secrets (not build variables): TAVILY_API_KEY (your Tavily key) and LOOKUP_TOKEN (your own long random private passphrase, at least 24 characters). Never commit these. If the AI binding is absent, add Workers AI with variable name AI.
+4. Copy the deployed workers.dev HTTPS URL. Open https://funkygene.art/audioplanner/ and expand Connect free Cloudflare research service. Enter URL and your LOOKUP_TOKEN, save. The token is stored only in browser sessionStorage.
+5. Enter an exact speaker model, press Go, inspect retrieved source and evidence and then Add. No speaker database. Reenter token in a new browser session.
+The Worker does one basic Tavily search per lookup and extracts values using Llama 3.3 70B on Workers AI. It checks that quotations and numeric values occur in retrieved text, not whether every source is authoritative or every measurement is comparable. If sources are incomplete or the free allowance is exhausted, the lookup fails without adding a speaker. Coverage is an approximate free-field calculation, not a measured map.
+The old worker.js is an optional OpenAI implementation; the deployment config uses cloudflare-worker.js instead. Do not add an OpenAI key.
