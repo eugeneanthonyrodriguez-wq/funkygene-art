@@ -1,5 +1,5 @@
 // Cloudflare Workers Free + Tavily Free. No OpenAI key, no speaker catalog.
-// Bind Workers AI as AI. Set encrypted secrets TAVILY_API_KEY and LOOKUP_TOKEN.
+// Bind Workers AI as AI. Set encrypted secret LOOKUP_TOKEN; TAVILY_API_KEY is optional (keyless mode otherwise).
 const allowed = new Set(["https://funkygene.art","https://www.funkygene.art"]);
 const modelId="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const clean=s=>String(s??"").normalize("NFKC").replace(/\s+/g," ").trim().toLowerCase();
@@ -13,13 +13,13 @@ export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:allowed.has(origin)?204:403,headers});
  if(origin&&!allowed.has(origin))return reply({error:"Origin not allowed."},403);
  if(request.method!=="GET")return reply({error:"Method not allowed."},405);
- if(!env.AI||!env.TAVILY_API_KEY||!env.LOOKUP_TOKEN)return reply({error:"Setup incomplete: configure AI binding and both secrets."},503);
+ if(!env.AI||!env.LOOKUP_TOKEN)return reply({error:"Setup incomplete: configure AI binding and LOOKUP_TOKEN."},503);
  if(request.headers.get("Authorization")!=="Bearer "+env.LOOKUP_TOKEN)return reply({error:"Incorrect planner access token."},401);
  let name=new URL(request.url).searchParams.get("model")?.trim();
  if(!name||name.length>160)return reply({error:"Enter an exact speaker model (1–160 characters)."},400);
  try{
-  const search=await fetch("https://api.tavily.com/search",{method:"POST",headers:{"Authorization":"Bearer "+env.TAVILY_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({query:name+" loudspeaker manufacturer technical datasheet maximum peak SPL 1 meter horizontal vertical dispersion coverage specifications",search_depth:"basic",max_results:6,include_raw_content:"text",include_answer:false,auto_parameters:false,topic:"general"}),signal:AbortSignal.timeout(35000)});
-  if(!search.ok)return reply({error:"Web search unavailable (HTTP "+search.status+"). Check the Tavily free quota and secret."},502);
+  const search=await fetch("https://api.tavily.com/search",{method:"POST",headers:{...(env.TAVILY_API_KEY?{"Authorization":"Bearer "+env.TAVILY_API_KEY}:{"X-Tavily-Access-Mode":"keyless"}),"Content-Type":"application/json"},body:JSON.stringify({query:name+" loudspeaker manufacturer technical datasheet maximum peak SPL 1 meter horizontal vertical dispersion coverage specifications",search_depth:"basic",max_results:6,include_raw_content:"text",include_answer:false,auto_parameters:false,topic:"general"}),signal:AbortSignal.timeout(35000)});
+  if(!search.ok)return reply({error:"Web search unavailable (HTTP "+search.status+"). Check the Tavily rate limit or optional search key."},502);
   let result=await search.json();
   let docs=(result.results||[]).filter(d=>httpsURL(d.url)&&(d.raw_content||d.content)).slice(0,6).map((d,i)=>({id:i+1,url:httpsURL(d.url),title:String(d.title||"").slice(0,200),text:String((d.content||"")+"\n"+(d.raw_content||"")).slice(0,6500)}));
   if(!docs.length)return reply({error:"No usable online sources found. Try the exact manufacturer and model."},422);
